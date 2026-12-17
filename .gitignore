@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Environment
+.env
+.env.*
+
+# Keep example config
+!.env.example
+
+# IDE
+.idea/
+.vscode/
+
+# Local data
+.qdrant/
+storage/
