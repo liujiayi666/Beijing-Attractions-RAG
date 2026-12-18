@@ -1,0 +1,15 @@
+version: 1
+
+documents:
+  forbidden_city/01-history.md: forbidden-city-history
+  forbidden_city/02-highlights.md: forbidden-city-highlights
+  forbidden_city/03-culture.md: forbidden-city-culture
+  forbidden_city/04-visiting.md: forbidden-city-visiting
+  temple_of_heaven/01-history.md: temple-of-heaven-history
+  temple_of_heaven/02-highlights.md: temple-of-heaven-highlights
+  temple_of_heaven/03-culture.md: temple-of-heaven-culture
+  temple_of_heaven/04-visiting.md: temple-of-heaven-visiting
+  summer_palace/01-history.md: summer-palace-history
+  summer_palace/02-highlights.md: summer-palace-highlights
+  summer_palace/03-culture.md: summer-palace-culture
+  summer_palace/04-visiting.md: summer-palace-visiting

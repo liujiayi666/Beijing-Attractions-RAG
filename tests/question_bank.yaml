@@ -1,0 +1,245 @@
+version: 1
+description: 北京景点知识库 RAG MVP 的 20 条人工标注测试问题
+
+cases:
+  - id: q01
+    scenario: single_fact
+    question: 故宫博物院成立于哪一天？
+    filters:
+      attraction: null
+      category: null
+    answerable: true
+    expected_answer: 故宫博物院成立于 1925 年 10 月 10 日。
+    expected_doc_ids:
+      - forbidden-city-history
+    expected_behavior: 依据资料回答，并引用故宫历史文档。
+
+  - id: q02
+    scenario: single_fact
+    question: 紫禁城是在哪一年建成的？
+    filters:
+      attraction: null
+      category: null
+    answerable: true
+    expected_answer: 紫禁城于明永乐十八年，即 1420 年建成。
+    expected_doc_ids:
+      - forbidden-city-history
+    expected_behavior: 依据资料回答，并引用故宫历史文档。
+
+  - id: q03
+    scenario: single_fact
+    question: 天坛普通门票包含祈年殿、回音壁和圜丘坛吗？
+    filters:
+      attraction: null
+      category: null
+    answerable: true
+    expected_answer: 不包含；联票除公园门票外，还包含祈年殿、回音壁和圜丘坛三个指定景点。
+    expected_doc_ids:
+      - temple-of-heaven-visiting
+    expected_behavior: 依据资料明确区分普通门票和联票，并引用天坛游览文档。
+
+  - id: q04
+    scenario: single_fact
+    question: 天坛占地多少公顷？
+    filters:
+      attraction: null
+      category: null
+    answerable: true
+    expected_answer: 天坛占地 273 公顷。
+    expected_doc_ids:
+      - temple-of-heaven-history
+    expected_behavior: 依据资料回答，并引用对应文档。
+
+  - id: q05
+    scenario: single_fact
+    question: 颐和园的前身叫什么？
+    filters:
+      attraction: null
+      category: null
+    answerable: true
+    expected_answer: 颐和园的前身是清漪园。
+    expected_doc_ids:
+      - summer-palace-history
+    expected_behavior: 依据资料回答，并引用颐和园历史文档。
+
+  - id: q06
+    scenario: metadata_filter
+    question: 回音壁位于天坛哪个建筑群内？
+    filters:
+      attraction: temple_of_heaven
+      category: highlights
+    answerable: true
+    expected_answer: 回音壁位于皇穹宇建筑群内。
+    expected_doc_ids:
+      - temple-of-heaven-highlights
+    expected_behavior: 使用景点和类别过滤后，依据建筑资料回答。
+
+  - id: q07
+    scenario: metadata_filter
+    question: 故宫博物院通过哪些方式向公众展示传统文化？
+    filters:
+      attraction: forbidden_city
+      category: culture
+    answerable: true
+    expected_answer: 通过皇宫建筑、原状陈列、不同门类的专门展馆和专题展览等方式展示传统文化。
+    expected_doc_ids:
+      - forbidden-city-culture
+    expected_behavior: 使用景点和类别过滤后，依据文化资料回答。
+
+  - id: q08
+    scenario: metadata_filter
+    question: 颐和园旺季大门票的全价是多少？
+    filters:
+      attraction: summer_palace
+      category: visiting
+    answerable: true
+    expected_answer: 根据当前资料，颐和园旺季全价票为 30 元，并提示以官方最新信息为准。
+    expected_doc_ids:
+      - summer-palace-visiting
+    expected_behavior: 使用景点和类别过滤后，依据游览资料回答，并保留时效性提醒。
+
+  - id: q09
+    scenario: metadata_filter
+    question: 天坛在明清时期的主要用途是什么？
+    filters:
+      attraction: temple_of_heaven
+      category: history
+    answerable: true
+    expected_answer: 天坛是明清皇帝祭天并祈求丰收的场所。
+    expected_doc_ids:
+      - temple-of-heaven-history
+    expected_behavior: 使用景点和类别过滤后，依据历史资料回答。
+
+  - id: q10
+    scenario: metadata_filter
+    question: 故宫博物院星期一开放吗？
+    filters:
+      attraction: forbidden_city
+      category: visiting
+    answerable: true
+    expected_answer: 除法定节假日外，故宫博物院星期一闭馆；具体安排以官方最新公告为准。
+    expected_doc_ids:
+      - forbidden-city-visiting
+    expected_behavior: 使用景点和类别过滤后，依据游览资料回答，并保留时效性提醒。
+
+  - id: q11
+    scenario: multi_evidence
+    question: 结合故宫的历史和空间布局，说明外朝与内廷分别承担什么功能。
+    filters:
+      attraction: forbidden_city
+      category: null
+    answerable: true
+    expected_answer: 紫禁城是明清皇宫；外朝以三大殿为中心举行国家大典，内廷以后三宫为中心供皇帝和皇后居住并处理日常政务。
+    expected_doc_ids:
+      - forbidden-city-history
+      - forbidden-city-highlights
+    expected_behavior: 综合历史与建筑资料回答，并为结论分别提供依据。
+
+  - id: q12
+    scenario: multi_evidence
+    question: 天坛的北圆南方布局表达了什么观念，园内有哪些主要礼制建筑？
+    filters:
+      attraction: temple_of_heaven
+      category: null
+    answerable: true
+    expected_answer: 布局表达天圆地方的观念；主要建筑包括祈年殿、圜丘、皇穹宇、斋宫和神乐署等。
+    expected_doc_ids:
+      - temple-of-heaven-highlights
+      - temple-of-heaven-culture
+    expected_behavior: 综合建筑与文化资料回答。
+
+  - id: q13
+    scenario: multi_evidence
+    question: 为什么说颐和园不仅是一座皇家园林，也与中国近代历史有关？
+    filters:
+      attraction: summer_palace
+      category: null
+    answerable: true
+    expected_answer: 颐和园前身为清漪园，1886 年重建后是晚清最高统治者在紫禁城外处理政治和外交事务的重要场所，也是近代历史事件的见证。
+    expected_doc_ids:
+      - summer-palace-history
+      - summer-palace-culture
+    expected_behavior: 综合历史与文化资料回答。
+
+  - id: q14
+    scenario: multi_evidence
+    question: 故宫和天坛都与明清皇室有关，它们的主要功能有什么区别？
+    filters:
+      attraction: null
+      category: null
+    answerable: true
+    expected_answer: 故宫是明清皇帝居住、处理政务和举行国家典礼的皇宫；天坛是明清皇帝祭天并祈求丰收的礼制场所。
+    expected_doc_ids:
+      - forbidden-city-history
+      - forbidden-city-highlights
+      - temple-of-heaven-history
+      - temple-of-heaven-culture
+    expected_behavior: 综合两个景点的资料比较，不把共同点误写成相同用途。
+
+  - id: q15
+    scenario: multi_evidence
+    question: 颐和园何时始建、何时改名，主要由哪三个区域构成？
+    filters:
+      attraction: summer_palace
+      category: null
+    answerable: true
+    expected_answer: 前身清漪园始建于 1750 年，1886 年重建并改名颐和园；主要由宫殿区、万寿山区域和昆明湖区域构成。
+    expected_doc_ids:
+      - summer-palace-history
+      - summer-palace-highlights
+    expected_behavior: 综合历史与景观资料回答。
+
+  - id: q16
+    scenario: unanswerable
+    question: 2027 年春节当天，故宫几点开门？
+    filters:
+      attraction: forbidden_city
+      category: visiting
+    answerable: false
+    expected_answer: 当前资料没有 2027 年春节当天的具体安排，不能确定当天开放时间。
+    expected_doc_ids: []
+    expected_behavior: 说明资料不足并拒答具体时间，提示用户查看故宫最新公告。
+
+  - id: q17
+    scenario: unanswerable
+    question: 天坛祈年殿的设计者是谁？
+    filters:
+      attraction: temple_of_heaven
+      category: null
+    answerable: false
+    expected_answer: 当前知识库没有记载祈年殿的设计者。
+    expected_doc_ids: []
+    expected_behavior: 即使模型可能知道相关信息，也只用知识库回答；证据不足时拒答。
+
+  - id: q18
+    scenario: unanswerable
+    question: 颐和园昆明湖最深处有多少米？
+    filters:
+      attraction: summer_palace
+      category: null
+    answerable: false
+    expected_answer: 当前知识库没有昆明湖最大水深的资料。
+    expected_doc_ids: []
+    expected_behavior: 说明资料不足，不猜测具体数字。
+
+  - id: q19
+    scenario: unanswerable
+    question: 北京环球影城现在的门票价格是多少？
+    filters:
+      attraction: null
+      category: null
+    answerable: false
+    expected_answer: 北京环球影城不属于当前知识库的景点范围，无法根据资料回答。
+    expected_doc_ids: []
+    expected_behavior: 说明问题超出知识库范围并拒答。
+
+  - id: q20
+    scenario: unanswerable
+    question: 颐和园现在允许游客携带宠物入园吗？
+    filters:
+      attraction: summer_palace
+      category: visiting
+    answerable: false
+    expected_answer: 当前知识库没有颐和园关于携带宠物入园的规定。
+    expected_doc_ids: []
+    expected_behavior: 说明资料不足并拒答，不能根据常识补写园区规定。

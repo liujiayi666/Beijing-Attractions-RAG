@@ -13,12 +13,16 @@ dependencies = [
     "langchain-openai>=1.8.10",
     "langchain-text-splitters>=1.2.0",
     "python-dotenv>=1.2.4",
+    "pyyaml>=6.0.5",
     "qdrant-client>=1.20.1",
 ]
 
 [project.scripts]
-beijing-attractions-rag = "beijing_attractions_rag:main"
+beijing-attractions-rag = "rag:main"
 
 [build-system]
 requires = ["uv_build>=0.13.4,<0.14.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "rag"

@@ -212,6 +212,7 @@ dependencies = [
     { name = "langchain-openai" },
     { name = "langchain-text-splitters" },
     { name = "python-dotenv" },
+    { name = "pyyaml" },
     { name = "qdrant-client" },
 ]
 
@@ -222,6 +223,7 @@ requires-dist = [
     { name = "langchain-openai", specifier = ">=1.8.10" },
     { name = "langchain-text-splitters", specifier = ">=1.2.0" },
     { name = "python-dotenv", specifier = ">=1.2.4" },
+    { name = "pyyaml", specifier = ">=6.0.5" },
     { name = "qdrant-client", specifier = ">=1.20.1" },
 ]
 
