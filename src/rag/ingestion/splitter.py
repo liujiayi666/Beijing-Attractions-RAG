@@ -93,7 +93,7 @@ def _chunk_id(
 ) -> str:
     identity = (
         f"{doc_id}\0{section_index}\0{part_index}\0{content}"
-        .encode("utf-8")
+        .encode()
     )
     return hashlib.sha256(identity).hexdigest()
 
