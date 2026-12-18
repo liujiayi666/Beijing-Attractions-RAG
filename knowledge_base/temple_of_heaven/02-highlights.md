@@ -1,12 +1,3 @@
----
-doc_id: temple-of-heaven-highlights
-title: 天坛的布局与主要建筑
-attraction: temple_of_heaven
-category: highlights
-source: https://english.beijing.gov.cn/travellinginbeijing/parks/202603/t20260320_4562532.html
-updated_at: 2026-12-18
----
-
 # 天坛的布局与主要建筑
 
 ## 北圆南方的整体布局

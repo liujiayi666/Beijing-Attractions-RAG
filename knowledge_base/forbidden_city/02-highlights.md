@@ -1,12 +1,3 @@
----
-doc_id: forbidden-city-highlights
-title: 故宫的空间布局与主要建筑
-attraction: forbidden_city
-category: highlights
-source: https://www.dpm.org.cn/explore/buildings.html
-updated_at: 2026-12-18
----
-
 # 故宫的空间布局与主要建筑
 
 ## 宫城轮廓与四座城门

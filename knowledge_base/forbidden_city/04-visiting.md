@@ -1,12 +1,3 @@
----
-doc_id: forbidden-city-visiting
-title: 故宫参观与购票信息
-attraction: forbidden_city
-category: visiting
-source: https://english.beijing.gov.cn/travellinginbeijing/museums/202603/t20260320_4562527.html
-updated_at: 2026-12-18
----
-
 # 故宫参观与购票信息
 
 > 本页是官方网页在核对日期的资料摘要。开放安排、票价优惠和预约规则可能调整，出行前请查看故宫博物院官网及官方购票渠道。

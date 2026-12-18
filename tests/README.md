@@ -31,3 +31,11 @@ uv run python -c "import yaml; data = yaml.safe_load(open('tests/question_bank.y
 ```
 
 命令应输出 `20`。
+
+## 入库代码测试
+
+```bash
+uv run python -m unittest discover -s tests -p 'test_*.py' -v
+```
+
+测试覆盖 Catalog 加载与去重、内容与业务 Metadata 分离、未登记文件门禁、Markdown 结构化切分，以及无可选分类的纯文本长文档入库。

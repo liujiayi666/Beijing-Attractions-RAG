@@ -1,12 +1,3 @@
----
-doc_id: summer-palace-visiting
-title: 颐和园参观与购票信息
-attraction: summer_palace
-category: visiting
-source: https://english.beijing.gov.cn/travellinginbeijing/parks/202603/t20260320_4562531.html
-updated_at: 2026-12-18
----
-
 # 颐和园参观与购票信息
 
 > 本页是官方网页在核对日期的资料摘要。开放时间、票价和预约规则可能调整，出行前请查看颐和园官方微信公众号及公园公告。

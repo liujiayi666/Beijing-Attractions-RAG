@@ -1,12 +1,3 @@
----
-doc_id: summer-palace-highlights
-title: 颐和园的三大区域与代表景观
-attraction: summer_palace
-category: highlights
-source: https://english.beijing.gov.cn/travellinginbeijing/parks/202603/t20260320_4562531.html
-updated_at: 2026-12-18
----
-
 # 颐和园的三大区域与代表景观
 
 ## 宫殿区

@@ -1,12 +1,3 @@
----
-doc_id: summer-palace-history
-title: 颐和园概况与历史沿革
-attraction: summer_palace
-category: history
-source: https://english.beijing.gov.cn/travellinginbeijing/parks/202603/t20260320_4562531.html
-updated_at: 2026-12-18
----
-
 # 颐和园概况与历史沿革
 
 ## 清漪园的始建

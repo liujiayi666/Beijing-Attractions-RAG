@@ -1,12 +1,3 @@
----
-doc_id: temple-of-heaven-history
-title: 天坛概况与历史沿革
-attraction: temple_of_heaven
-category: history
-source: https://english.beijing.gov.cn/travellinginbeijing/parks/202603/t20260320_4562532.html
-updated_at: 2026-12-18
----
-
 # 天坛概况与历史沿革
 
 ## 建造时间与皇家用途

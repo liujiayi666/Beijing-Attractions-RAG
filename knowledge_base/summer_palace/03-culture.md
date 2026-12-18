@@ -1,12 +1,3 @@
----
-doc_id: summer-palace-culture
-title: 颐和园的皇家园林与晚清历史
-attraction: summer_palace
-category: culture
-source: https://english.beijing.gov.cn/travellinginbeijing/parks/202603/t20260320_4562531.html
-updated_at: 2026-12-18
----
-
 # 颐和园的皇家园林与晚清历史
 
 ## 紫禁城之外的政治空间

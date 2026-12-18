@@ -1,12 +1,3 @@
----
-doc_id: forbidden-city-culture
-title: 故宫的建筑、藏品与博物馆文化
-attraction: forbidden_city
-category: culture
-source: https://english.beijing.gov.cn/travellinginbeijing/museums/202603/t20260320_4562527.html
-updated_at: 2026-12-18
----
-
 # 故宫的建筑、藏品与博物馆文化
 
 ## 皇宫建筑与博物馆收藏

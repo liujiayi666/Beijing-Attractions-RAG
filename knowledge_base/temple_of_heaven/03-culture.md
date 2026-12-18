@@ -1,12 +1,3 @@
----
-doc_id: temple-of-heaven-culture
-title: 天坛的祭天文化与空间象征
-attraction: temple_of_heaven
-category: culture
-source: https://english.beijing.gov.cn/travellinginbeijing/parks/202603/t20260320_4562532.html
-updated_at: 2026-12-18
----
-
 # 天坛的祭天文化与空间象征
 
 ## 建筑与天人观念

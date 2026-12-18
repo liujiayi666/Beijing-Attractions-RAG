@@ -1,12 +1,3 @@
----
-doc_id: forbidden-city-history
-title: 故宫概况与历史沿革
-attraction: forbidden_city
-category: history
-source: https://www.dpm.org.cn/about/about_view.html
-updated_at: 2026-12-18
----
-
 # 故宫概况与历史沿革
 
 ## 故宫与故宫博物院
