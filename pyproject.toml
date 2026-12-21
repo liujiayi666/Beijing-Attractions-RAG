@@ -20,7 +20,7 @@ dependencies = [
 ]
 
 [project.scripts]
-beijing-attractions-rag = "rag:main"
+beijing-attractions-rag = "rag.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.13.4,<0.14.0"]
