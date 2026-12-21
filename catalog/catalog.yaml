@@ -1,0 +1,127 @@
+schema_version: 1
+
+content_roots:
+  - knowledge_base
+
+taxonomy:
+  attractions:
+    forbidden_city: 故宫
+    temple_of_heaven: 天坛
+    summer_palace: 颐和园
+  categories:
+    history: 历史沿革
+    highlights: 主要建筑或景点
+    culture: 文化知识
+    visiting: 游览服务
+
+documents:
+  forbidden-city-history:
+    title: 故宫概况与历史沿革
+    content_uri: knowledge_base/forbidden_city/01-history.md
+    media_type: text/markdown
+    source: https://www.dpm.org.cn/about/about_view.html
+    attraction: forbidden_city
+    category: history
+    last_verified_at: 2026-12-18
+
+  forbidden-city-highlights:
+    title: 故宫的空间布局与主要建筑
+    content_uri: knowledge_base/forbidden_city/02-highlights.md
+    media_type: text/markdown
+    source: https://www.dpm.org.cn/explore/buildings.html
+    attraction: forbidden_city
+    category: highlights
+    last_verified_at: 2026-12-18
+
+  forbidden-city-culture:
+    title: 故宫的建筑、藏品与博物馆文化
+    content_uri: knowledge_base/forbidden_city/03-culture.md
+    media_type: text/markdown
+    source: https://english.beijing.gov.cn/travellinginbeijing/museums/202603/t20260320_4562527.html
+    attraction: forbidden_city
+    category: culture
+    last_verified_at: 2026-12-18
+
+  forbidden-city-visiting:
+    title: 故宫参观与购票信息
+    content_uri: knowledge_base/forbidden_city/04-visiting.md
+    media_type: text/markdown
+    source: https://english.beijing.gov.cn/travellinginbeijing/museums/202603/t20260320_4562527.html
+    attraction: forbidden_city
+    category: visiting
+    last_verified_at: 2026-12-18
+    review_after: 2027-03-31
+
+  temple-of-heaven-history:
+    title: 天坛概况与历史沿革
+    content_uri: knowledge_base/temple_of_heaven/01-history.md
+    media_type: text/markdown
+    source: https://english.beijing.gov.cn/travellinginbeijing/parks/202603/t20260320_4562532.html
+    attraction: temple_of_heaven
+    category: history
+    last_verified_at: 2026-12-18
+
+  temple-of-heaven-highlights:
+    title: 天坛的布局与主要建筑
+    content_uri: knowledge_base/temple_of_heaven/02-highlights.md
+    media_type: text/markdown
+    source: https://english.beijing.gov.cn/travellinginbeijing/parks/202603/t20260320_4562532.html
+    attraction: temple_of_heaven
+    category: highlights
+    last_verified_at: 2026-12-18
+
+  temple-of-heaven-culture:
+    title: 天坛的祭天文化与空间象征
+    content_uri: knowledge_base/temple_of_heaven/03-culture.md
+    media_type: text/markdown
+    source: https://english.beijing.gov.cn/travellinginbeijing/parks/202603/t20260320_4562532.html
+    attraction: temple_of_heaven
+    category: culture
+    last_verified_at: 2026-12-18
+
+  temple-of-heaven-visiting:
+    title: 天坛参观与购票信息
+    content_uri: knowledge_base/temple_of_heaven/04-visiting.md
+    media_type: text/markdown
+    source: https://english.beijing.gov.cn/travellinginbeijing/parks/202603/t20260320_4562532.html
+    attraction: temple_of_heaven
+    category: visiting
+    last_verified_at: 2026-12-18
+    review_after: 2027-03-31
+
+  summer-palace-history:
+    title: 颐和园概况与历史沿革
+    content_uri: knowledge_base/summer_palace/01-history.md
+    media_type: text/markdown
+    source: https://english.beijing.gov.cn/travellinginbeijing/parks/202603/t20260320_4562531.html
+    attraction: summer_palace
+    category: history
+    last_verified_at: 2026-12-18
+
+  summer-palace-highlights:
+    title: 颐和园的三大区域与代表景观
+    content_uri: knowledge_base/summer_palace/02-highlights.md
+    media_type: text/markdown
+    source: https://english.beijing.gov.cn/travellinginbeijing/parks/202603/t20260320_4562531.html
+    attraction: summer_palace
+    category: highlights
+    last_verified_at: 2026-12-18
+
+  summer-palace-culture:
+    title: 颐和园的皇家园林与晚清历史
+    content_uri: knowledge_base/summer_palace/03-culture.md
+    media_type: text/markdown
+    source: https://english.beijing.gov.cn/travellinginbeijing/parks/202603/t20260320_4562531.html
+    attraction: summer_palace
+    category: culture
+    last_verified_at: 2026-12-18
+
+  summer-palace-visiting:
+    title: 颐和园参观与购票信息
+    content_uri: knowledge_base/summer_palace/04-visiting.md
+    media_type: text/markdown
+    source: https://english.beijing.gov.cn/travellinginbeijing/parks/202603/t20260320_4562531.html
+    attraction: summer_palace
+    category: visiting
+    last_verified_at: 2026-12-18
+    review_after: 2027-03-31
