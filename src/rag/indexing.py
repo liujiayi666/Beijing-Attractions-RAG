@@ -13,8 +13,9 @@ from qdrant_client import QdrantClient
 
 from rag.config import RagSettings
 from rag.embeddings import EmbeddingModel, create_embedding_model
-from rag.ingestion import ChunkingConfig, load_knowledge_base, split_documents
-from rag.retrieval import (
+from rag.ingestion.loader import load_knowledge_base
+from rag.ingestion.splitter import ChunkingConfig, split_documents
+from rag.retrieval.qdrant_store import (
     build_points,
     create_vector_collection,
     delete_collection_if_exists,

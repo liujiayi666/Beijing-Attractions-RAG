@@ -13,9 +13,7 @@ class MarkdownAdapter:
     def load(self, path: Path) -> str:
         loaded = TextLoader(str(path), encoding="utf-8").load()
         if len(loaded) != 1:
-            raise SourceFormatError(
-                f"{path}: TextLoader 应返回一份原始 Document"
-            )
+            raise SourceFormatError(f"{path}: TextLoader 应返回一份原始 Document")
 
         text = loaded[0].page_content.strip()
         if not text:

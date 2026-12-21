@@ -7,8 +7,12 @@ from tempfile import TemporaryDirectory
 from langchain_core.documents import Document
 
 from rag.catalog import CatalogError, load_catalog
-from rag.ingestion import ChunkingConfig, load_knowledge_base, split_documents
-from rag.ingestion.splitter import make_token_counter
+from rag.ingestion.loader import load_knowledge_base
+from rag.ingestion.splitter import (
+    ChunkingConfig,
+    make_token_counter,
+    split_documents,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 TOKEN_COUNTER = make_token_counter("cl100k_base")
@@ -76,9 +80,7 @@ class IngestionTests(unittest.TestCase):
         )
         self.assertTrue(
             all(
-                chunk.page_content.startswith(
-                    f"# {chunk.metadata['title']}"
-                )
+                chunk.page_content.startswith(f"# {chunk.metadata['title']}")
                 for chunk in chunks
             )
         )
