@@ -39,3 +39,12 @@ uv run python -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
 测试覆盖 Catalog 加载与去重、内容与业务 Metadata 分离、未登记文件门禁、Markdown 结构化切分，以及无可选分类的纯文本长文档入库。
+
+## 检索代码测试
+
+`test_retrieval.py` 使用内存数据和假客户端，不访问 Embedding API 或真实 Qdrant。测试覆盖：
+
+- BM25 词法命中、Metadata Filter、无词项重合和重复 ID 门禁；
+- RRF 排名、融合得分、限制返回数量、去重和 Payload 一致性；
+- Qdrant Payload 分页读取和缺少 Payload 的错误；
+- HybridRetriever 共享客户端、候选深度、过滤条件透传和关闭行为。

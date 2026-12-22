@@ -1,0 +1,134 @@
+# RAG 学习进度与后续路线
+
+> 更新时间：2026-12-22
+>
+> 学习目标：快速建立 RAG 的完整心智模型，并能用实验判断不同技术为什么有效。
+>
+> 架构依据：[架构基线](architecture.md)
+
+## 当前阶段
+
+已完成 Dense RAG 最小闭环，并完成 Hybrid Retrieval 基线：
+
+```text
+Catalog
+→ Loader
+→ Splitter
+→ Qwen Embedding
+→ Qdrant
+→ Dense Retrieval + Metadata Filter ─┐
+→ jieba + BM25 + Metadata Filter ────┴→ RRF
+→ Context Builder
+→ Prompt
+→ Qwen/DeepSeek 兼容对话模型
+→ Answer + Citation / Refusal
+→ CLI
+```
+
+已经实现并验证：
+
+- Catalog 作为业务 Metadata 的唯一权威来源；
+- Markdown 与纯文本适配、Token 预算切分和 Chunk Metadata 继承；
+- Qwen Embedding 与本地 Qdrant 持久化；
+- 版本化 Collection、Build Manifest 和索引配置一致性校验；
+- Dense Retrieval、景点与类别过滤；
+- `jieba` 中文分词与 `rank-bm25` 词法检索，只使用本地内存索引；
+- Dense 与 BM25 共享同一个 Qdrant 客户端和同一份 Collection 快照；
+- RRF 按各路排名融合、按 `chunk_id` 去重，不直接相加异构原始分数；
+- `HybridRetriever` 每路默认召回 20 条，`rank_constant=60`，最终返回 Top-5；
+- `RagPipeline` 默认使用 `HybridRetriever`，同时保留注入纯 Dense Retriever 的对照能力；
+- Context 去重、长度预算和引用编号；
+- 基于证据的 Prompt、回答生成、引用映射和拒答；
+- 正常事实问答、无答案拒答、时效信息回答已跑通；
+- 20 条端到端问题已生成首份运行报告，技术错误为 0。
+
+15 条可回答问题上的文档级检索基线见 [Hybrid Retrieval 基线与评估](retrieval-baseline.md)：
+
+| 方案 | Hit@5 | Recall@5 | MRR@5 |
+| --- | ---: | ---: | ---: |
+| Dense | 0.933 | 0.883 | 0.933 |
+| BM25 | 1.000 | 0.967 | 0.967 |
+| Hybrid | 1.000 | 0.983 | 0.967 |
+
+这组结果说明在当前语料上 BM25 的精确词项覆盖很强，Hybrid 进一步覆盖了多证据问题；它还不是完整的生成质量结论。
+
+## 下一阶段课程
+
+| 状态 | 课程 | 核心目标 |
+| --- | --- | --- |
+| 已完成 | Dense RAG 最小闭环 | 能解释并运行完整离线与在线链路 |
+| 已完成基线 | BM25 + Hybrid Retrieval | 能解释互补性，并实现 BM25、Metadata 过滤、RRF 和同题评估 |
+| 下一步 | Hybrid Retrieval 对照调优 | 分别调整候选深度和 Tokenizer，比较逐题回退、延迟与成本 |
+| 待学习 | Reranker | 区分候选召回与精确排序，实现 Top-N 召回后的精排 |
+| 待学习 | Query Rewrite 与多路查询 | 处理表达模糊、需要多个检索角度的问题 |
+| 待学习 | Parent-Child Retrieval | 用小 Chunk 检索、用大章节提供完整上下文 |
+| 待学习 | Ragas 与自动评估 | 自动衡量忠实度、相关性、上下文精确度和召回率 |
+| 待学习 | LangChain 深入 | 学习 Retriever、Runnable/LCEL、Chain、Callbacks 等正式抽象 |
+| 待学习 | LlamaIndex 对照实现 | 使用同一批资料实现最小版本，对比索引和查询引擎设计 |
+| 待学习 | LangGraph | 在有需要时学习路由、检索判断、重试和纠错工作流 |
+| 待学习 | 增量索引与可观测性 | 用内容哈希更新文档，并记录 Trace、延迟和成本 |
+
+## 框架学习顺序
+
+### 优先深入
+
+- **LangChain**：当前项目已用其 Component；下一层学习 Retriever、Runnable、Chain 和 Tracing。
+- **LlamaIndex**：用同一知识库实现对照版本，重点理解 Node、Index 和 Query Engine。
+- **Ragas**：用于系统评估 RAG，不替代主 Pipeline。
+
+### 按需学习
+
+- **LangGraph**：需要多步骤条件分支、检索失败重试或人工节点时再学。
+- **LangSmith / Langfuse / Phoenix**：需要调试 Prompt、检索结果、延迟和成本时使用。
+- **Haystack**：作为 Pipeline 风格的第三套框架概览。
+- **Dify / FastGPT / RAGFlow**：用于体验低代码知识库产品，不作为掌握底层原理的主路径。
+
+### 暂不分散精力
+
+- 多 Agent 框架；
+- 多向量数据库横向比较；
+- 分布式向量集群；
+- 复杂 GraphRAG；
+- 生产级审计、权限和成本体系。
+
+## 暂缓的工程加固
+
+以下问题已经识别，但不阻塞当前快速学习主线：
+
+- 修复个别未来日期问题被模型过度推断的拒答规则；
+- 完成 20 条问题的人工评分和错误归因；
+- 增加自然语言 `QueryPlanner`，让用户无需传 `--attraction`、`--category`；
+- 修正测试中过度严格的文档级证据标注；
+- 用 Qwen 实际 Tokenizer 校准切分预算；
+- 增加生成、引用和 Pipeline 的自动化回归测试。
+
+下一步实验顺序：
+
+```text
+固定当前 Hybrid 基线
+→ 扫 candidate_k（5、10、20、30、46）
+→ 固定 candidate_k 后比较 jieba 精确模式、搜索模式和字符 n-gram
+→ 重新跑 20 条端到端问题，分别检查检索、生成、引用和拒答
+→ 再决定是否进入 Reranker
+```
+
+## 每课学习方法
+
+每学习一项新技术，都按同一闭环进行：
+
+```text
+理解原理
+→ 修改当前项目的一个最小环节
+→ 用同一批 20 条问题比较
+→ 记录结果变化
+→ 判断该技术解决什么问题、在什么代价下有效
+```
+
+目标不是收集框架名称，而是能够回答：
+
+```text
+为什么需要它？
+它改变了 RAG 链路的哪一层？
+增加什么成本？
+什么测试能证明它真的有效？
+```
