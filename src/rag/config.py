@@ -35,6 +35,10 @@ class RagSettings(BaseSettings):
     rerank_candidate_k: int = Field(default=20, gt=0)
     rerank_timeout_seconds: float = Field(default=30.0, gt=0)
 
+    query_rewrite_enabled: bool = False
+    query_rewrite_max_queries: int = Field(default=2, ge=0)
+    query_rewrite_per_query_k: int = Field(default=5, gt=0)
+
     @property
     def qdrant_path(self) -> Path:
         return self.project_root / ".qdrant" / "data"

@@ -11,6 +11,8 @@ import yaml
 from rag.config import RagSettings
 from rag.generation.context import ContextItem
 from rag.pipeline import RagPipeline
+from rag.retrieval.query_rewrite import QueryTrace
+from rag.retrieval.retriever import RetrievedChunk
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 QUESTION_BANK_PATH = PROJECT_ROOT / "tests" / "question_bank.yaml"
@@ -26,6 +28,50 @@ def serialize_reference(item: ContextItem) -> dict[str, Any]:
         "source": item.source,
         "last_verified_at": item.last_verified_at,
         "score": item.score,
+    }
+
+
+def serialize_chunk(
+    chunk: RetrievedChunk,
+    *,
+    rank: int,
+) -> dict[str, Any]:
+    payload = chunk.payload
+    content = str(payload.get("content", ""))
+
+    return {
+        "rank": rank,
+        "score": float(chunk.score),
+        "chunk_id": payload.get("chunk_id"),
+        "doc_id": payload.get("doc_id"),
+        "title": payload.get("title"),
+        "section": payload.get("section") or payload.get("h2"),
+        "content_preview": content[:160].replace("\n", " "),
+    }
+
+
+def serialize_query_trace(trace: QueryTrace | None) -> dict[str, Any] | None:
+    if trace is None:
+        return None
+
+    return {
+        "original_question": trace.original_question,
+        "queries": list(trace.queries),
+        "fallback_used": trace.fallback_used,
+        "subquery_results": [
+            {
+                "query": item.query,
+                "results": [
+                    serialize_chunk(chunk, rank=rank)
+                    for rank, chunk in enumerate(item.results, start=1)
+                ],
+            }
+            for item in trace.subquery_results
+        ],
+        "fused_results": [
+            serialize_chunk(chunk, rank=rank)
+            for rank, chunk in enumerate(trace.fused_results, start=1)
+        ],
     }
 
 
@@ -72,6 +118,7 @@ def main() -> int:
                 "invalid_citation_ids": [],
                 "retrieved_count": 0,
                 "context_text": "",
+                "query_trace": None,
                 "manual_review": {
                     "status": "pending",
                     "answer_correct": None,
@@ -102,6 +149,9 @@ def main() -> int:
                         ),
                         "retrieved_count": response.retrieved_count,
                         "context_text": response.context_text,
+                        "query_trace": serialize_query_trace(
+                            response.query_trace
+                        ),
                     }
                 )
 
@@ -148,6 +198,17 @@ def main() -> int:
         "embedding_model": settings.embedding_model,
         "chat_model": settings.siliconflow_chat_model,
         "retrieval": {
+            "query_rewrite_enabled": settings.query_rewrite_enabled,
+            "query_rewrite_max_queries": (
+                settings.query_rewrite_max_queries
+                if settings.query_rewrite_enabled
+                else None
+            ),
+            "query_rewrite_per_query_k": (
+                settings.query_rewrite_per_query_k
+                if settings.query_rewrite_enabled
+                else None
+            ),
             "rerank_enabled": settings.rerank_enabled,
             "rerank_model": (
                 settings.rerank_model if settings.rerank_enabled else None

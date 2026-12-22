@@ -4,6 +4,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Protocol
 
+from rag.retrieval.contracts import Retriever
+from rag.retrieval.query_rewrite import QueryTrace
 from rag.retrieval.retriever import RetrievedChunk
 
 
@@ -31,23 +33,10 @@ class Reranker(Protocol):
     def close(self) -> None: ...
 
 
-class CandidateRetriever(Protocol):
-    def retrieve(
-        self,
-        question: str,
-        *,
-        top_k: int | None = None,
-        attraction: str | None = None,
-        category: str | None = None,
-    ) -> list[RetrievedChunk]: ...
-
-    def close(self) -> None: ...
-
-
 class RerankingRetriever:
     def __init__(
         self,
-        retriever: CandidateRetriever,
+        retriever: Retriever,
         reranker: Reranker,
         *,
         candidate_k: int = 20,
@@ -62,6 +51,10 @@ class RerankingRetriever:
         self._reranker = reranker
         self._candidate_k = candidate_k
         self._default_top_k = default_top_k
+
+    @property
+    def last_query_trace(self) -> QueryTrace | None:
+        return getattr(self._retriever, "last_query_trace", None)
 
     def retrieve(
         self,

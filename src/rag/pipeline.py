@@ -5,24 +5,13 @@ from typing import Protocol, Self
 
 from rag.config import RagSettings
 from rag.generation.context import ContextBundle, ContextItem, build_context
-from rag.generation.generator import AnswerResult, RagGenerator
+from rag.generation.generator import AnswerResult, RagGenerator, create_chat_model
+from rag.retrieval.chat_query_planner import ChatQueryPlanner
+from rag.retrieval.contracts import Retriever
 from rag.retrieval.http_reranker import HttpReranker
 from rag.retrieval.hybrid import HybridRetriever
+from rag.retrieval.query_rewrite import MultiQueryRetriever, QueryTrace
 from rag.retrieval.reranking import RerankingRetriever
-from rag.retrieval.retriever import RetrievedChunk
-
-
-class Retriever(Protocol):
-    def retrieve(
-        self,
-        question: str,
-        *,
-        top_k: int | None = None,
-        attraction: str | None = None,
-        category: str | None = None,
-    ) -> list[RetrievedChunk]: ...
-
-    def close(self) -> None: ...
 
 
 class Generator(Protocol):
@@ -42,40 +31,53 @@ class RagResponse:
     invalid_citation_ids: tuple[int, ...]
     context_text: str
     retrieved_count: int
+    query_trace: QueryTrace | None
 
 
 def _build_default_retriever(settings: RagSettings) -> Retriever:
-    if not settings.rerank_enabled:
-        return HybridRetriever(settings)
-
-    endpoint = settings.rerank_endpoint or (
-        f"{settings.siliconflow_base_url.rstrip('/')}/rerank"
-    )
-    api_key_secret = (
-        settings.rerank_api_key
-        if settings.rerank_api_key is not None
-        else settings.siliconflow_api_key
-    )
-
-    hybrid = HybridRetriever(settings)
+    retriever: Retriever = HybridRetriever(settings)
     reranker: HttpReranker | None = None
 
     try:
-        reranker = HttpReranker(
-            api_key=api_key_secret.get_secret_value(),
-            endpoint=endpoint,
-            model=settings.rerank_model,
-            timeout_seconds=settings.rerank_timeout_seconds,
-        )
-        return RerankingRetriever(
-            hybrid,
-            reranker,
-            candidate_k=settings.rerank_candidate_k,
-            default_top_k=settings.default_top_k,
-        )
+        if settings.query_rewrite_enabled:
+            planner = ChatQueryPlanner(
+                create_chat_model(settings),
+                max_queries=settings.query_rewrite_max_queries,
+            )
+            retriever = MultiQueryRetriever(
+                retriever,
+                planner,
+                per_query_k=settings.query_rewrite_per_query_k,
+                max_rewrites=settings.query_rewrite_max_queries,
+                default_top_k=settings.default_top_k,
+            )
+
+        if settings.rerank_enabled:
+            endpoint = settings.rerank_endpoint or (
+                f"{settings.siliconflow_base_url.rstrip('/')}/rerank"
+            )
+            api_key_secret = (
+                settings.rerank_api_key
+                if settings.rerank_api_key is not None
+                else settings.siliconflow_api_key
+            )
+            reranker = HttpReranker(
+                api_key=api_key_secret.get_secret_value(),
+                endpoint=endpoint,
+                model=settings.rerank_model,
+                timeout_seconds=settings.rerank_timeout_seconds,
+            )
+            return RerankingRetriever(
+                retriever,
+                reranker,
+                candidate_k=settings.rerank_candidate_k,
+                default_top_k=settings.default_top_k,
+            )
+
+        return retriever
     except Exception:
         try:
-            hybrid.close()
+            retriever.close()
         finally:
             if reranker is not None:
                 reranker.close()
@@ -124,6 +126,7 @@ class RagPipeline:
             attraction=attraction,
             category=category,
         )
+        query_trace = getattr(self.retriever, "last_query_trace", None)
 
         bundle = build_context(
             chunks,
@@ -142,6 +145,7 @@ class RagPipeline:
             invalid_citation_ids=result.invalid_citation_ids,
             context_text=bundle.text,
             retrieved_count=len(chunks),
+            query_trace=query_trace,
         )
 
     def close(self) -> None:
