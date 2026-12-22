@@ -12,6 +12,7 @@ from rag.pipeline import RagPipeline
 def make_settings(
     *,
     rerank_enabled: bool,
+    query_rewrite_enabled: bool = False,
     rerank_endpoint: str | None = None,
     rerank_api_key: str | None = None,
 ) -> RagSettings:
@@ -29,6 +30,9 @@ def make_settings(
         rerank_model="test-reranker",
         rerank_candidate_k=17,
         rerank_timeout_seconds=12.5,
+        query_rewrite_enabled=query_rewrite_enabled,
+        query_rewrite_max_queries=2,
+        query_rewrite_per_query_k=5,
         default_top_k=4,
     )
 
@@ -51,6 +55,37 @@ class RagPipelineRerankingTests(unittest.TestCase):
 
             pipeline.close()
             hybrid_class.return_value.close.assert_called_once_with()
+
+    def test_query_rewrite_flag_builds_multi_query_retriever(self) -> None:
+        settings = make_settings(
+            rerank_enabled=False,
+            query_rewrite_enabled=True,
+        )
+
+        with (
+            patch("rag.pipeline.HybridRetriever") as hybrid_class,
+            patch("rag.pipeline.create_chat_model") as chat_model_factory,
+            patch("rag.pipeline.ChatQueryPlanner") as planner_class,
+            patch("rag.pipeline.MultiQueryRetriever") as multi_class,
+        ):
+            pipeline = RagPipeline(settings, generator=Mock())
+
+            chat_model_factory.assert_called_once_with(settings)
+            planner_class.assert_called_once_with(
+                chat_model_factory.return_value,
+                max_queries=2,
+            )
+            multi_class.assert_called_once_with(
+                hybrid_class.return_value,
+                planner_class.return_value,
+                per_query_k=5,
+                max_rewrites=2,
+                default_top_k=4,
+            )
+            self.assertIs(pipeline.retriever, multi_class.return_value)
+
+            pipeline.close()
+            multi_class.return_value.close.assert_called_once_with()
 
     def test_enabled_flag_builds_reranking_retriever(self) -> None:
         settings = make_settings(rerank_enabled=True)
@@ -79,6 +114,37 @@ class RagPipelineRerankingTests(unittest.TestCase):
 
             pipeline.close()
             wrapper_class.return_value.close.assert_called_once_with()
+
+    def test_reranker_wraps_the_combined_multi_query_candidates(self) -> None:
+        settings = make_settings(
+            rerank_enabled=True,
+            query_rewrite_enabled=True,
+        )
+
+        with (
+            patch("rag.pipeline.HybridRetriever") as hybrid_class,
+            patch("rag.pipeline.create_chat_model"),
+            patch("rag.pipeline.ChatQueryPlanner") as planner_class,
+            patch("rag.pipeline.MultiQueryRetriever") as multi_class,
+            patch("rag.pipeline.HttpReranker") as reranker_class,
+            patch("rag.pipeline.RerankingRetriever") as wrapper_class,
+        ):
+            pipeline = RagPipeline(settings, generator=Mock())
+
+            multi_class.assert_called_once_with(
+                hybrid_class.return_value,
+                planner_class.return_value,
+                per_query_k=5,
+                max_rewrites=2,
+                default_top_k=4,
+            )
+            wrapper_class.assert_called_once_with(
+                multi_class.return_value,
+                reranker_class.return_value,
+                candidate_k=17,
+                default_top_k=4,
+            )
+            self.assertIs(pipeline.retriever, wrapper_class.return_value)
 
     def test_enabled_flag_accepts_explicit_endpoint_and_key(self) -> None:
         settings = make_settings(

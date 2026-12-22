@@ -10,9 +10,10 @@
 - [Hybrid Retrieval 基线与评估](docs/retrieval-baseline.md)
 - [候选深度与 Tokenizer 对照实验](docs/retrieval-tuning.md)
 - [端到端回归与 Reranker 对照实验](docs/rag-reranking.md)
+- [Query Rewrite 与多路查询实验](docs/query-rewrite.md)
 - [知识库内容规范](docs/knowledge-base.md)
 - [MVP 测试基线](tests/README.md)
 
 ## 当前范围
 
-当前已完成 Dense RAG 最小闭环，并将默认检索链路切换为 Dense + BM25 + RRF 的 Hybrid Retrieval。系统覆盖 Catalog、入库切分、Embedding、Qdrant、Metadata Filter、混合检索、可选 Reranker、Context、生成、引用、拒答和 CLI；Reranker 默认关闭。
+当前已完成 Dense RAG 最小闭环，并将默认检索链路切换为 Dense + BM25 + RRF 的 Hybrid Retrieval。系统覆盖 Catalog、入库切分、Embedding、Qdrant、Metadata Filter、混合检索、可选 Query Rewrite、可选 Reranker、Context、生成、引用、拒答和 CLI；Query Rewrite 与 Reranker 默认关闭。

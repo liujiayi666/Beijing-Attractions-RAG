@@ -61,8 +61,8 @@ Catalog
 | 已完成 | Hybrid Retrieval 对照调优 | 比较候选深度和 Tokenizer，保留搜索模式与候选深度 20 |
 | 已完成 | 端到端回归与 Prompt 边界 | 同一批 20 题检查回答、证据、引用和拒答 |
 | 已完成对照（默认关闭） | Reranker | 实现可开关精排；检索 MRR 改善，但组合端到端尚未通过回归 |
-| 下一步 | Query Rewrite 与多路查询 | 处理表达模糊、需要多个检索角度的问题 |
-| 待学习 | Parent-Child Retrieval | 用小 Chunk 检索、用大章节提供完整上下文 |
+| 已完成可行性验证（默认关闭） | Query Rewrite 与多路查询 | Planner 能拆分复合问题，但多路 RRF 融合会放大重复的通用 Chunk，暂缓调优 |
+| 下一步 | Parent-Child Retrieval | 用小 Chunk 检索、用大章节提供完整上下文 |
 | 待学习 | Ragas 与自动评估 | 自动衡量忠实度、相关性、上下文精确度和召回率 |
 | 待学习 | LangChain 深入 | 学习 Retriever、Runnable/LCEL、Chain、Callbacks 等正式抽象 |
 | 待学习 | LlamaIndex 对照实现 | 使用同一批资料实现最小版本，对比索引和查询引擎设计 |
@@ -99,6 +99,11 @@ Catalog
 - 修复个别未来日期问题被模型过度推断的拒答规则；
 - 完成 20 条问题的人工评分和错误归因；
 - 增加自然语言 `QueryPlanner`，让用户无需传 `--attraction`、`--category`；
+- Query Rewrite 多路融合调优：当前外层 RRF 会把在多个子查询中重复出现的
+  通用 Chunk 累积到高分，使只在单条子查询中出现的正确证据被挤出 Top-5。
+  2026-12-22 实验追踪中，`q14` 的“从皇宫到公共博物馆”和 `q15` 的“宫殿区”
+  分别位于融合结果第 7 名；Query Rewrite 保持默认关闭，整体链路学习完成后再
+  比较 max-RRF、加权 RRF、扩大中间候选池后 Rerank 或多样性筛选；
 - 修正测试中过度严格的文档级证据标注；
 - 用 Qwen 实际 Tokenizer 校准切分预算；
 - 增加生成、引用和 Pipeline 的自动化回归测试。
@@ -111,7 +116,8 @@ Catalog
 → 固定 candidate_k 后比较 jieba 精确模式、搜索模式和字符 n-gram
 → 重新跑 20 条端到端问题，分别检查检索、生成、引用和拒答
 → 实现并对照 Reranker，默认保持关闭
-→ 进入 Query Rewrite 与多路查询
+→ Query Rewrite 与多路查询完成可行性验证，默认关闭并记录融合问题
+→ 先补齐 RAG 整体链路，再回来调优多路融合
 ```
 
 ## 每课学习方法
