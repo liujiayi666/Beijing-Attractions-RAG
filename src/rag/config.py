@@ -28,6 +28,13 @@ class RagSettings(BaseSettings):
     context_max_chars: int = Field(default=6000, gt=0)
     chat_temperature: float = Field(default=0.0, ge=0.0, le=2.0)
 
+    rerank_enabled: bool = False
+    rerank_endpoint: str | None = None
+    rerank_api_key: SecretStr | None = None
+    rerank_model: str = "BAAI/bge-reranker-v2-m3"
+    rerank_candidate_k: int = Field(default=20, gt=0)
+    rerank_timeout_seconds: float = Field(default=30.0, gt=0)
+
     @property
     def qdrant_path(self) -> Path:
         return self.project_root / ".qdrant" / "data"

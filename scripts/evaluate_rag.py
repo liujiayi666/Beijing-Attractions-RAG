@@ -147,6 +147,17 @@ def main() -> int:
         "finished_at": finished_at.isoformat(),
         "embedding_model": settings.embedding_model,
         "chat_model": settings.siliconflow_chat_model,
+        "retrieval": {
+            "rerank_enabled": settings.rerank_enabled,
+            "rerank_model": (
+                settings.rerank_model if settings.rerank_enabled else None
+            ),
+            "rerank_candidate_k": (
+                settings.rerank_candidate_k
+                if settings.rerank_enabled
+                else None
+            ),
+        },
         "case_count": len(results),
         "error_count": sum(
             result["error"] is not None
