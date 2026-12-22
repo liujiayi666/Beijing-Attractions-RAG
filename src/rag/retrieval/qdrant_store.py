@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Sequence
+from typing import Any
 
 from langchain_core.documents import Document
 from qdrant_client import QdrantClient
@@ -21,6 +22,37 @@ def point_id_for_chunk(chunk_id: str) -> uuid.UUID:
         uuid.NAMESPACE_URL,
         f"beijing-attractions-rag:{chunk_id}",
     )
+
+
+def scroll_all_payloads(
+    client: QdrantClient, *, collection_name: str, page_size: int = 100
+) -> list[dict[str, Any]]:
+    if not collection_name.strip():
+        raise QdrantStoreError("collection_name 不能为空")
+    if page_size <= 0:
+        raise ValueError("page_size 必须大于 0")
+
+    payloads: list[dict[str, Any]] = []
+    offset = None
+
+    while True:
+        records, next_offset = client.scroll(
+            collection_name=collection_name,
+            limit=page_size,
+            offset=offset,
+            with_payload=True,
+            with_vectors=False,
+        )
+
+        for record in records:
+            if not isinstance(record.payload, dict):
+                raise QdrantStoreError(f"Point 缺少有效 Payload：{record.id}")
+            payloads.append(dict(record.payload))
+
+        if next_offset is None:
+            return payloads
+
+        offset = next_offset
 
 
 def create_vector_collection(

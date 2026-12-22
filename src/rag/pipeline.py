@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Protocol, Self
 
 from rag.config import RagSettings
 from rag.generation.context import ContextBundle, ContextItem, build_context
 from rag.generation.generator import AnswerResult, RagGenerator
-from rag.retrieval.retriever import QdrantRetriever, RetrievedChunk
+from rag.retrieval.hybrid import HybridRetriever
+from rag.retrieval.retriever import RetrievedChunk
 
 
 class Retriever(Protocol):
@@ -53,7 +54,7 @@ class RagPipeline:
         self._owns_retriever = retriever is None
 
         if retriever is None:
-            self.retriever: Retriever = QdrantRetriever(settings)
+            self.retriever: Retriever = HybridRetriever(settings)
         else:
             self.retriever = retriever
 
@@ -108,7 +109,7 @@ class RagPipeline:
         if self._owns_retriever:
             self.retriever.close()
 
-    def __enter__(self) -> RagPipeline:
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *_: object) -> None:

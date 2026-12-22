@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Self
 
 from qdrant_client import QdrantClient
 from qdrant_client.models import Condition, FieldCondition, Filter, MatchValue
@@ -182,7 +182,7 @@ class QdrantRetriever:
         if self._owns_client:
             self.client.close()
 
-    def __enter__(self) -> QdrantRetriever:
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *_: object) -> None:

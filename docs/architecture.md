@@ -1,10 +1,10 @@
 # 北京景点知识库 RAG 架构基线
 
-> 版本：0.1
+> 版本：0.2
 >
-> 状态：MVP 实施基线
+> 状态：Dense + Hybrid Retrieval 基线
 >
-> 更新日期：2026-12-18
+> 更新日期：2026-12-22
 
 ## 1. 目标
 
@@ -14,12 +14,9 @@
 
 ```text
 Catalog → 原始内容 → 格式适配 → 标准化 Document → Chunk
-```
-
-后续阶段继续实现：
-
-```text
-Chunk → Embedding → Qdrant → Dense Retrieval → Generation → Citation / Refusal
+→ Embedding → Qdrant → Dense Retrieval ─┐
+→ jieba + BM25 → Metadata Filter ───────┴→ RRF
+→ Context Builder → Generation → Citation / Refusal → CLI
 ```
 
 ## 2. 架构原则
@@ -79,15 +76,17 @@ Embedding / Qdrant 数据
 
 ```text
 Query
-    ↓
-Query Embedding → Qdrant Dense Retrieval + Metadata Filter
-    ↓
+    ├→ Query Embedding → Qdrant Dense Retrieval + Metadata Filter ─┐
+    └→ jieba 分词 → BM25 + Metadata Filter ───────────────────────┤
+                                                                  ↓
+                                                                 RRF
+                                                                  ↓
 Context Builder
     ↓
 LLM Generation → 有依据的 Answer + Citation / Refusal
 ```
 
-检索器只负责找证据，生成器只处理已检索证据。最终引用由程序根据 Metadata 生成。
+检索器只负责找证据，生成器只处理已检索证据。Dense 与 BM25 共享同一个已发布 Collection 的 Payload 快照；本地 Qdrant 模式复用一个客户端。RRF 只使用各路排名，不直接比较余弦相似度与 BM25 原始分数。最终引用由程序根据 Metadata 生成。
 
 ## 4. 核心对象与职责
 
@@ -212,6 +211,14 @@ Adapter 不理解业务分类，也不选择 Embedding 模型。
 | Data → Loader | `src/rag/ingestion/loader.py` |
 | Data → Splitter | `src/rag/ingestion/splitter.py` |
 | Evaluation → Test Cases | `tests/question_bank.yaml` |
-| Build Manifest | Embedding/Qdrant 阶段再实现 |
+| Data → Embedding / Index | `src/rag/embeddings.py`、`src/rag/indexing.py` |
+| Data → Build Manifest | `.qdrant/manifests/`，由 `indexing.py` 生成 |
+| Online → Dense Retriever | `src/rag/retrieval/retriever.py` |
+| Online → BM25 Retriever | `src/rag/retrieval/bm25.py` |
+| Online → Fusion | `src/rag/retrieval/fusion.py` |
+| Online → Hybrid Retriever | `src/rag/retrieval/hybrid.py` |
+| Online → Context / Generation | `src/rag/generation/` |
+| Online → Pipeline / CLI | `src/rag/pipeline.py`、`src/rag/cli.py` |
+| Evaluation → Retrieval Baseline | `scripts/compare_retrievers.py` |
 
-MVP 使用本地文件、YAML Catalog 和内存中的 Revision 哈希；企业部署可以把相同边界替换为元数据数据库、对象存储和任务系统，而不改变 Chunk、Retrieval、Generation 的职责。
+当前 MVP 使用本地文件、YAML Catalog、本地 Qdrant 持久化、内存 BM25 索引和 Python Pipeline；企业部署可以把相同边界替换为元数据数据库、对象存储、远程 Qdrant 和服务化任务系统，而不改变 Chunk、Retrieval、Generation 的职责。

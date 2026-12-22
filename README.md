@@ -5,10 +5,12 @@
 ## 文档
 
 - [架构基线](docs/architecture.md)
-- [学习路线](docs/learning-roadmap.md)
+- [学习进度与后续路线](docs/progress.md)
+- [RAG 学习复盘与面试总结](docs/learning-review.md)
+- [Hybrid Retrieval 基线与评估](docs/retrieval-baseline.md)
 - [知识库内容规范](docs/knowledge-base.md)
 - [MVP 测试基线](tests/README.md)
 
 ## 当前范围
 
-当前实现控制面 Catalog、格式适配、统一 Document、内容哈希和有 Token 预算的结构化切分。Embedding、Qdrant、检索与生成将在后续阶段实现。
+当前已完成 Dense RAG 最小闭环，并将默认检索链路切换为 Dense + BM25 + RRF 的 Hybrid Retrieval。系统覆盖 Catalog、入库切分、Embedding、Qdrant、Metadata Filter、混合检索、Context、生成、引用、拒答和 CLI。
