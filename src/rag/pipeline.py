@@ -6,7 +6,9 @@ from typing import Protocol, Self
 from rag.config import RagSettings
 from rag.generation.context import ContextBundle, ContextItem, build_context
 from rag.generation.generator import AnswerResult, RagGenerator
+from rag.retrieval.http_reranker import HttpReranker
 from rag.retrieval.hybrid import HybridRetriever
+from rag.retrieval.reranking import RerankingRetriever
 from rag.retrieval.retriever import RetrievedChunk
 
 
@@ -42,6 +44,44 @@ class RagResponse:
     retrieved_count: int
 
 
+def _build_default_retriever(settings: RagSettings) -> Retriever:
+    if not settings.rerank_enabled:
+        return HybridRetriever(settings)
+
+    endpoint = settings.rerank_endpoint or (
+        f"{settings.siliconflow_base_url.rstrip('/')}/rerank"
+    )
+    api_key_secret = (
+        settings.rerank_api_key
+        if settings.rerank_api_key is not None
+        else settings.siliconflow_api_key
+    )
+
+    hybrid = HybridRetriever(settings)
+    reranker: HttpReranker | None = None
+
+    try:
+        reranker = HttpReranker(
+            api_key=api_key_secret.get_secret_value(),
+            endpoint=endpoint,
+            model=settings.rerank_model,
+            timeout_seconds=settings.rerank_timeout_seconds,
+        )
+        return RerankingRetriever(
+            hybrid,
+            reranker,
+            candidate_k=settings.rerank_candidate_k,
+            default_top_k=settings.default_top_k,
+        )
+    except Exception:
+        try:
+            hybrid.close()
+        finally:
+            if reranker is not None:
+                reranker.close()
+        raise
+
+
 class RagPipeline:
     def __init__(
         self,
@@ -53,10 +93,9 @@ class RagPipeline:
         self.settings = settings
         self._owns_retriever = retriever is None
 
-        if retriever is None:
-            self.retriever: Retriever = HybridRetriever(settings)
-        else:
-            self.retriever = retriever
+        self.retriever: Retriever = (
+            _build_default_retriever(settings) if retriever is None else retriever
+        )
 
         try:
             self.generator: Generator = (

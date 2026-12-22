@@ -58,9 +58,10 @@ Catalog
 | --- | --- | --- |
 | 已完成 | Dense RAG 最小闭环 | 能解释并运行完整离线与在线链路 |
 | 已完成基线 | BM25 + Hybrid Retrieval | 能解释互补性，并实现 BM25、Metadata 过滤、RRF 和同题评估 |
-| 下一步 | Hybrid Retrieval 对照调优 | 分别调整候选深度和 Tokenizer，比较逐题回退、延迟与成本 |
-| 待学习 | Reranker | 区分候选召回与精确排序，实现 Top-N 召回后的精排 |
-| 待学习 | Query Rewrite 与多路查询 | 处理表达模糊、需要多个检索角度的问题 |
+| 已完成 | Hybrid Retrieval 对照调优 | 比较候选深度和 Tokenizer，保留搜索模式与候选深度 20 |
+| 已完成 | 端到端回归与 Prompt 边界 | 同一批 20 题检查回答、证据、引用和拒答 |
+| 已完成对照（默认关闭） | Reranker | 实现可开关精排；检索 MRR 改善，但组合端到端尚未通过回归 |
+| 下一步 | Query Rewrite 与多路查询 | 处理表达模糊、需要多个检索角度的问题 |
 | 待学习 | Parent-Child Retrieval | 用小 Chunk 检索、用大章节提供完整上下文 |
 | 待学习 | Ragas 与自动评估 | 自动衡量忠实度、相关性、上下文精确度和召回率 |
 | 待学习 | LangChain 深入 | 学习 Retriever、Runnable/LCEL、Chain、Callbacks 等正式抽象 |
@@ -102,14 +103,15 @@ Catalog
 - 用 Qwen 实际 Tokenizer 校准切分预算；
 - 增加生成、引用和 Pipeline 的自动化回归测试。
 
-下一步实验顺序：
+下一阶段实验顺序：
 
 ```text
 固定当前 Hybrid 基线
 → 扫 candidate_k（5、10、20、30、46）
 → 固定 candidate_k 后比较 jieba 精确模式、搜索模式和字符 n-gram
 → 重新跑 20 条端到端问题，分别检查检索、生成、引用和拒答
-→ 再决定是否进入 Reranker
+→ 实现并对照 Reranker，默认保持关闭
+→ 进入 Query Rewrite 与多路查询
 ```
 
 ## 每课学习方法

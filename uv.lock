@@ -207,6 +207,7 @@ name = "beijing-attractions-rag"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "httpx" },
     { name = "jieba" },
     { name = "langchain" },
     { name = "langchain-community" },
@@ -222,6 +223,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "httpx", specifier = ">=0.29.0" },
     { name = "jieba", specifier = ">=0.42.1" },
     { name = "langchain", specifier = ">=1.7.0" },
     { name = "langchain-community", specifier = ">=0.4.2" },

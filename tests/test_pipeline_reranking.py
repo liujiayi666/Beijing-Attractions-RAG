@@ -1,0 +1,106 @@
+from __future__ import annotations
+
+import unittest
+from unittest.mock import Mock, patch
+
+from pydantic import SecretStr
+
+from rag.config import RagSettings
+from rag.pipeline import RagPipeline
+
+
+def make_settings(
+    *,
+    rerank_enabled: bool,
+    rerank_endpoint: str | None = None,
+    rerank_api_key: str | None = None,
+) -> RagSettings:
+    return RagSettings(
+        _env_file=None,
+        siliconflow_api_key="embedding-key",
+        siliconflow_base_url="https://api.example.test/v1",
+        embedding_model="test-embedding",
+        siliconflow_chat_model="test-chat",
+        rerank_enabled=rerank_enabled,
+        rerank_endpoint=rerank_endpoint,
+        rerank_api_key=(
+            SecretStr(rerank_api_key) if rerank_api_key is not None else None
+        ),
+        rerank_model="test-reranker",
+        rerank_candidate_k=17,
+        rerank_timeout_seconds=12.5,
+        default_top_k=4,
+    )
+
+
+class RagPipelineRerankingTests(unittest.TestCase):
+    def test_defaults_to_plain_hybrid_retriever(self) -> None:
+        settings = make_settings(rerank_enabled=False)
+
+        with (
+            patch("rag.pipeline.HybridRetriever") as hybrid_class,
+            patch("rag.pipeline.HttpReranker") as reranker_class,
+            patch("rag.pipeline.RerankingRetriever") as wrapper_class,
+        ):
+            pipeline = RagPipeline(settings, generator=Mock())
+
+            hybrid_class.assert_called_once_with(settings)
+            reranker_class.assert_not_called()
+            wrapper_class.assert_not_called()
+            self.assertIs(pipeline.retriever, hybrid_class.return_value)
+
+            pipeline.close()
+            hybrid_class.return_value.close.assert_called_once_with()
+
+    def test_enabled_flag_builds_reranking_retriever(self) -> None:
+        settings = make_settings(rerank_enabled=True)
+
+        with (
+            patch("rag.pipeline.HybridRetriever") as hybrid_class,
+            patch("rag.pipeline.HttpReranker") as reranker_class,
+            patch("rag.pipeline.RerankingRetriever") as wrapper_class,
+        ):
+            pipeline = RagPipeline(settings, generator=Mock())
+
+            hybrid_class.assert_called_once_with(settings)
+            reranker_class.assert_called_once_with(
+                api_key="embedding-key",
+                endpoint="https://api.example.test/v1/rerank",
+                model="test-reranker",
+                timeout_seconds=12.5,
+            )
+            wrapper_class.assert_called_once_with(
+                hybrid_class.return_value,
+                reranker_class.return_value,
+                candidate_k=17,
+                default_top_k=4,
+            )
+            self.assertIs(pipeline.retriever, wrapper_class.return_value)
+
+            pipeline.close()
+            wrapper_class.return_value.close.assert_called_once_with()
+
+    def test_enabled_flag_accepts_explicit_endpoint_and_key(self) -> None:
+        settings = make_settings(
+            rerank_enabled=True,
+            rerank_endpoint="https://rerank.example.test/custom",
+            rerank_api_key="rerank-key",
+        )
+
+        with (
+            patch("rag.pipeline.HybridRetriever"),
+            patch("rag.pipeline.HttpReranker") as reranker_class,
+            patch("rag.pipeline.RerankingRetriever"),
+        ):
+            RagPipeline(settings, generator=Mock())
+
+            reranker_class.assert_called_once_with(
+                api_key="rerank-key",
+                endpoint="https://rerank.example.test/custom",
+                model="test-reranker",
+                timeout_seconds=12.5,
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
