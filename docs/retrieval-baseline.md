@@ -4,7 +4,7 @@
 >
 > 对应代码：`scripts/compare_retrievers.py`
 >
-> 当前状态：固定基线；候选深度与 Tokenizer 调优尚未开始
+> 当前状态：固定基线；候选深度与 Tokenizer 调优结果见[对照实验](retrieval-tuning.md)
 
 ## 目的
 

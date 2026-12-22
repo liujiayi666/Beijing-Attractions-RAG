@@ -8,6 +8,7 @@
 - [学习进度与后续路线](docs/progress.md)
 - [RAG 学习复盘与面试总结](docs/learning-review.md)
 - [Hybrid Retrieval 基线与评估](docs/retrieval-baseline.md)
+- [候选深度与 Tokenizer 对照实验](docs/retrieval-tuning.md)
 - [知识库内容规范](docs/knowledge-base.md)
 - [MVP 测试基线](tests/README.md)
 
