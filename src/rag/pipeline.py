@@ -10,6 +10,7 @@ from rag.retrieval.chat_query_planner import ChatQueryPlanner
 from rag.retrieval.contracts import Retriever
 from rag.retrieval.http_reranker import HttpReranker
 from rag.retrieval.hybrid import HybridRetriever
+from rag.retrieval.parent_child import ParentChildRetriever
 from rag.retrieval.query_rewrite import MultiQueryRetriever, QueryTrace
 from rag.retrieval.reranking import RerankingRetriever
 
@@ -49,6 +50,13 @@ def _build_default_retriever(settings: RagSettings) -> Retriever:
                 planner,
                 per_query_k=settings.query_rewrite_per_query_k,
                 max_rewrites=settings.query_rewrite_max_queries,
+                default_top_k=settings.default_top_k,
+            )
+
+        if settings.parent_child_enabled:
+            retriever = ParentChildRetriever(
+                retriever,
+                child_k=settings.parent_child_candidate_k,
                 default_top_k=settings.default_top_k,
             )
 

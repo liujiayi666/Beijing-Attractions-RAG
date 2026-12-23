@@ -39,6 +39,9 @@ class RagSettings(BaseSettings):
     query_rewrite_max_queries: int = Field(default=2, ge=0)
     query_rewrite_per_query_k: int = Field(default=5, gt=0)
 
+    parent_child_enabled: bool = False
+    parent_child_candidate_k: int = Field(default=20, gt=0)
+
     @property
     def qdrant_path(self) -> Path:
         return self.project_root / ".qdrant" / "data"

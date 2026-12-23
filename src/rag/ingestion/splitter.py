@@ -91,10 +91,17 @@ def _chunk_id(
     part_index: int,
     content: str,
 ) -> str:
-    identity = (
-        f"{doc_id}\0{section_index}\0{part_index}\0{content}"
-        .encode()
-    )
+    identity = f"{doc_id}\0{section_index}\0{part_index}\0{content}".encode()
+    return hashlib.sha256(identity).hexdigest()
+
+
+def _parent_id(
+    *,
+    doc_id: str,
+    section_index: int,
+    content: str,
+) -> str:
+    identity = f"parent\0{doc_id}\0{section_index}\0{content}".encode()
     return hashlib.sha256(identity).hexdigest()
 
 
@@ -105,6 +112,9 @@ def _build_chunks(
     section_index: int,
     header: str,
     bodies: Iterable[str],
+    parent_id: str,
+    parent_content: str,
+    parent_token_count: int,
     config: ChunkingConfig,
     token_counter: Callable[[str], int],
 ) -> list[Document]:
@@ -118,9 +128,7 @@ def _build_chunks(
         content = f"{header}{body}"
         token_count = token_counter(content)
         if token_count > config.max_tokens:
-            raise RuntimeError(
-                f"{base_metadata['doc_id']} 切分后仍超过 Token 限制"
-            )
+            raise RuntimeError(f"{base_metadata['doc_id']} 切分后仍超过 Token 限制")
 
         metadata = {
             **base_metadata,
@@ -134,6 +142,9 @@ def _build_chunks(
                 part_index=part_index,
                 content=content,
             ),
+            "parent_id": parent_id,
+            "parent_content": parent_content,
+            "parent_token_count": parent_token_count,
         }
         chunks.append(Document(page_content=content, metadata=metadata))
 
@@ -142,7 +153,7 @@ def _build_chunks(
 
 def _split_markdown_sections(document: Document) -> list[Document]:
     sections: list[Document] = []
-    preface: list[str] = []
+    preface: list[str] = []  # 序言
 
     for part in _MARKDOWN_SECTION_SPLITTER.split_text(document.page_content):
         body = part.page_content.strip()
@@ -195,7 +206,6 @@ def _split_markdown_document(
     token_counter: Callable[[str], int],
 ) -> list[Document]:
     chunks: list[Document] = []
-
     for section_index, section in enumerate(_split_markdown_sections(document)):
         header = _markdown_header(section)
         available_tokens = config.max_tokens - token_counter(header)
@@ -214,6 +224,15 @@ def _split_markdown_document(
                 token_counter=token_counter,
             )
 
+        body = section.page_content.strip()
+        parent_content = f"{header}{body}"
+        parent_token_count = token_counter(parent_content)
+        parent_id = _parent_id(
+            doc_id=document.metadata["doc_id"],
+            section_index=section_index,
+            content=parent_content,
+        )
+
         chunks.extend(
             _build_chunks(
                 base_metadata=document.metadata,
@@ -221,6 +240,9 @@ def _split_markdown_document(
                 section_index=section_index,
                 header=header,
                 bodies=bodies,
+                parent_id=parent_id,
+                parent_content=parent_content,
+                parent_token_count=parent_token_count,
                 config=config,
                 token_counter=token_counter,
             )
@@ -243,9 +265,7 @@ def _split_plain_text_document(
 
     available_tokens = config.max_tokens - token_counter(header)
     if available_tokens <= 0:
-        raise ValueError(
-            f"{document.metadata['doc_id']} 的标题上下文超过 Token 预算"
-        )
+        raise ValueError(f"{document.metadata['doc_id']} 的标题上下文超过 Token 预算")
 
     if token_counter(body) <= available_tokens:
         bodies = [body]
@@ -256,6 +276,14 @@ def _split_plain_text_document(
             overlap_tokens=config.overlap_tokens,
             token_counter=token_counter,
         )
+    body = document.page_content.strip()
+    parent_content = f"{header}{body}"
+    parent_token_count = token_counter(parent_content)
+    parent_id = _parent_id(
+        doc_id=document.metadata["doc_id"],
+        section_index=0,
+        content=parent_content,
+    )
 
     return _build_chunks(
         base_metadata=document.metadata,
@@ -263,6 +291,9 @@ def _split_plain_text_document(
         section_index=0,
         header=header,
         bodies=bodies,
+        parent_id=parent_id,
+        parent_content=parent_content,
+        parent_token_count=parent_token_count,
         config=config,
         token_counter=token_counter,
     )

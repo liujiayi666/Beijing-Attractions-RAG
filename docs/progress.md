@@ -62,12 +62,13 @@ Catalog
 | 已完成 | 端到端回归与 Prompt 边界 | 同一批 20 题检查回答、证据、引用和拒答 |
 | 已完成对照（默认关闭） | Reranker | 实现可开关精排；检索 MRR 改善，但组合端到端尚未通过回归 |
 | 已完成可行性验证（默认关闭） | Query Rewrite 与多路查询 | Planner 能拆分复合问题，但多路 RRF 融合会放大重复的通用 Chunk，暂缓调优 |
-| 下一步 | Parent-Child Retrieval | 用小 Chunk 检索、用大章节提供完整上下文 |
-| 待学习 | Ragas 与自动评估 | 自动衡量忠实度、相关性、上下文精确度和召回率 |
+| 已完成对照（默认关闭） | Parent-Child Retrieval | 用小 Chunk 检索、用大章节提供完整上下文；验证聚合、去重和引用映射 |
+| 下一步 | Ragas 与 RAG 评估 | 理解 Faithfulness、Answer Relevancy、Context Precision、Context Recall 及自动评估局限 |
+| 待学习 | Advanced Retrieval 总结 | 把 Dense、BM25、Hybrid、RRF、Reranker、Parent-Child、Query Rewrite 放在一起理解，不必全部组合进项目 |
 | 待学习 | LangChain 深入 | 学习 Retriever、Runnable/LCEL、Chain、Callbacks 等正式抽象 |
 | 待学习 | LlamaIndex 对照实现 | 使用同一批资料实现最小版本，对比索引和查询引擎设计 |
-| 待学习 | LangGraph | 在有需要时学习路由、检索判断、重试和纠错工作流 |
 | 待学习 | 增量索引与可观测性 | 用内容哈希更新文档，并记录 Trace、延迟和成本 |
+| 按需学习 | LangGraph | 在需要时学习检索路由、检索质量判断、重试和纠错工作流 |
 
 ## 框架学习顺序
 
@@ -108,17 +109,21 @@ Catalog
 - 用 Qwen 实际 Tokenizer 校准切分预算；
 - 增加生成、引用和 Pipeline 的自动化回归测试。
 
-下一阶段实验顺序：
+推荐学习路线：
 
 ```text
-固定当前 Hybrid 基线
-→ 扫 candidate_k（5、10、20、30、46）
-→ 固定 candidate_k 后比较 jieba 精确模式、搜索模式和字符 n-gram
-→ 重新跑 20 条端到端问题，分别检查检索、生成、引用和拒答
-→ 实现并对照 Reranker，默认保持关闭
-→ Query Rewrite 与多路查询完成可行性验证，默认关闭并记录融合问题
-→ 先补齐 RAG 整体链路，再回来调优多路融合
+Parent-Child Retrieval（已完成对照，默认关闭）
+→ Ragas 与 RAG 评估
+→ Advanced Retrieval 总结
+→ LangChain 深入
+→ LlamaIndex 对照实现
+→ 增量索引与可观测性
+→ LangGraph（按需）
 ```
+
+Advanced Retrieval 总结放在 Ragas 之后，用于把已经学过的 Dense、BM25、
+Hybrid、RRF、Reranker、Parent-Child、Query Rewrite 统一回看，不要求为了
+学习而把所有方案同时组合进项目。
 
 ## 每课学习方法
 
