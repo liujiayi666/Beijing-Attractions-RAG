@@ -42,6 +42,11 @@ class RagSettings(BaseSettings):
     parent_child_enabled: bool = False
     parent_child_candidate_k: int = Field(default=20, gt=0)
 
+    ragas_judge_model: str = "deepseek-ai/DeepSeek-V4-Flash"
+    ragas_embedding_model: str = "Qwen/Qwen3-VL-Embedding-8B"
+    ragas_strictness: int = Field(default=3, ge=1)
+    ragas_judge_temperature: float = Field(default=0.0, ge=0.0, le=2.0)
+    ragas_max_concurrency: int = Field(default=3, ge=1)
     @property
     def qdrant_path(self) -> Path:
         return self.project_root / ".qdrant" / "data"
