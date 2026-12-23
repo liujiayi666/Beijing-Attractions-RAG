@@ -13,6 +13,7 @@ def make_settings(
     *,
     rerank_enabled: bool,
     query_rewrite_enabled: bool = False,
+    parent_child_enabled: bool = False,
     rerank_endpoint: str | None = None,
     rerank_api_key: str | None = None,
 ) -> RagSettings:
@@ -33,6 +34,8 @@ def make_settings(
         query_rewrite_enabled=query_rewrite_enabled,
         query_rewrite_max_queries=2,
         query_rewrite_per_query_k=5,
+        parent_child_enabled=parent_child_enabled,
+        parent_child_candidate_k=11,
         default_top_k=4,
     )
 
@@ -87,6 +90,29 @@ class RagPipelineRerankingTests(unittest.TestCase):
             pipeline.close()
             multi_class.return_value.close.assert_called_once_with()
 
+    def test_parent_child_flag_builds_parent_child_retriever(self) -> None:
+        settings = make_settings(
+            rerank_enabled=False,
+            parent_child_enabled=True,
+        )
+
+        with (
+            patch("rag.pipeline.HybridRetriever") as hybrid_class,
+            patch("rag.pipeline.ParentChildRetriever") as parent_child_class,
+        ):
+            pipeline = RagPipeline(settings, generator=Mock())
+
+            hybrid_class.assert_called_once_with(settings)
+            parent_child_class.assert_called_once_with(
+                hybrid_class.return_value,
+                child_k=11,
+                default_top_k=4,
+            )
+            self.assertIs(pipeline.retriever, parent_child_class.return_value)
+
+            pipeline.close()
+            parent_child_class.return_value.close.assert_called_once_with()
+
     def test_enabled_flag_builds_reranking_retriever(self) -> None:
         settings = make_settings(rerank_enabled=True)
 
@@ -114,6 +140,47 @@ class RagPipelineRerankingTests(unittest.TestCase):
 
             pipeline.close()
             wrapper_class.return_value.close.assert_called_once_with()
+
+    def test_full_retriever_composition_orders_parent_before_reranking(self) -> None:
+        settings = make_settings(
+            rerank_enabled=True,
+            query_rewrite_enabled=True,
+            parent_child_enabled=True,
+        )
+
+        with (
+            patch("rag.pipeline.HybridRetriever") as hybrid_class,
+            patch("rag.pipeline.create_chat_model"),
+            patch("rag.pipeline.ChatQueryPlanner") as planner_class,
+            patch("rag.pipeline.MultiQueryRetriever") as multi_class,
+            patch("rag.pipeline.ParentChildRetriever") as parent_child_class,
+            patch("rag.pipeline.HttpReranker") as reranker_class,
+            patch("rag.pipeline.RerankingRetriever") as rerank_class,
+        ):
+            pipeline = RagPipeline(settings, generator=Mock())
+
+            multi_class.assert_called_once_with(
+                hybrid_class.return_value,
+                planner_class.return_value,
+                per_query_k=5,
+                max_rewrites=2,
+                default_top_k=4,
+            )
+            parent_child_class.assert_called_once_with(
+                multi_class.return_value,
+                child_k=11,
+                default_top_k=4,
+            )
+            rerank_class.assert_called_once_with(
+                parent_child_class.return_value,
+                reranker_class.return_value,
+                candidate_k=17,
+                default_top_k=4,
+            )
+            self.assertIs(pipeline.retriever, rerank_class.return_value)
+
+            pipeline.close()
+            rerank_class.return_value.close.assert_called_once_with()
 
     def test_reranker_wraps_the_combined_multi_query_candidates(self) -> None:
         settings = make_settings(

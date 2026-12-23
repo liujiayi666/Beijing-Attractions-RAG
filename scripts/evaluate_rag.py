@@ -77,16 +77,10 @@ def serialize_query_trace(trace: QueryTrace | None) -> dict[str, Any] | None:
 
 def main() -> int:
     started_at = datetime.now(UTC)
-    run_id = (
-        started_at.strftime("%Y%m%dT%H%M%SZ")
-        + "-"
-        + uuid.uuid4().hex[:8]
-    )
+    run_id = started_at.strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8]
 
     settings = RagSettings()
-    question_bank = yaml.safe_load(
-        QUESTION_BANK_PATH.read_text(encoding="utf-8")
-    )
+    question_bank = yaml.safe_load(QUESTION_BANK_PATH.read_text(encoding="utf-8"))
     cases = question_bank["cases"]
 
     if len(cases) != 20:
@@ -141,17 +135,12 @@ def main() -> int:
                     {
                         "answer": response.answer,
                         "references": [
-                            serialize_reference(item)
-                            for item in response.references
+                            serialize_reference(item) for item in response.references
                         ],
-                        "invalid_citation_ids": list(
-                            response.invalid_citation_ids
-                        ),
+                        "invalid_citation_ids": list(response.invalid_citation_ids),
                         "retrieved_count": response.retrieved_count,
                         "context_text": response.context_text,
-                        "query_trace": serialize_query_trace(
-                            response.query_trace
-                        ),
+                        "query_trace": serialize_query_trace(response.query_trace),
                     }
                 )
 
@@ -164,10 +153,7 @@ def main() -> int:
                 print("回答：", response.answer)
                 print(
                     "引用：",
-                    [
-                        item.citation_id
-                        for item in response.references
-                    ],
+                    [item.citation_id for item in response.references],
                 )
                 print(
                     "无效编号：",
@@ -214,16 +200,17 @@ def main() -> int:
                 settings.rerank_model if settings.rerank_enabled else None
             ),
             "rerank_candidate_k": (
-                settings.rerank_candidate_k
-                if settings.rerank_enabled
+                settings.rerank_candidate_k if settings.rerank_enabled else None
+            ),
+            "parent_child_enabled": settings.parent_child_enabled,
+            "parent_child_candidate_k": (
+                settings.parent_child_candidate_k
+                if settings.parent_child_enabled
                 else None
             ),
         },
         "case_count": len(results),
-        "error_count": sum(
-            result["error"] is not None
-            for result in results
-        ),
+        "error_count": sum(result["error"] is not None for result in results),
         "cases": results,
     }
 

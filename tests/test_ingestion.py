@@ -73,6 +73,9 @@ class IngestionTests(unittest.TestCase):
                     "chunk_id",
                     "section_index",
                     "part_index",
+                    "parent_id",
+                    "parent_content",
+                    "parent_token_count",
                 }
                 <= chunk.metadata.keys()
                 for chunk in chunks
@@ -88,6 +91,40 @@ class IngestionTests(unittest.TestCase):
             len({chunk.metadata["chunk_id"] for chunk in chunks}),
             46,
         )
+
+        parent_groups: dict[str, list[Document]] = {}
+        parent_by_section: dict[tuple[str, int], str] = {}
+
+        for chunk in chunks:
+            parent_id = chunk.metadata["parent_id"]
+            location = (
+                chunk.metadata["doc_id"],
+                chunk.metadata["section_index"],
+            )
+            self.assertEqual(
+                parent_by_section.setdefault(location, parent_id),
+                parent_id,
+            )
+            parent_groups.setdefault(parent_id, []).append(chunk)
+
+        self.assertEqual(len(parent_groups), 44)
+        self.assertEqual(
+            sum(len(group) > 1 for group in parent_groups.values()),
+            2,
+        )
+
+        for group in parent_groups.values():
+            self.assertEqual(
+                len({chunk.metadata["parent_content"] for chunk in group}),
+                1,
+            )
+            self.assertTrue(
+                all(
+                    chunk.metadata["token_count"]
+                    <= chunk.metadata["parent_token_count"]
+                    for chunk in group
+                )
+            )
 
     def test_plain_text_uses_recursive_strategy_without_markdown_headings(self) -> None:
         long_text = "。".join(f"第 {index} 段景点资料" for index in range(120))
@@ -115,6 +152,18 @@ class IngestionTests(unittest.TestCase):
                 and "h2" not in chunk.metadata
                 for chunk in chunks
             )
+        )
+        self.assertEqual(
+            len({chunk.metadata["parent_id"] for chunk in chunks}),
+            1,
+        )
+        self.assertEqual(
+            len({chunk.metadata["parent_content"] for chunk in chunks}),
+            1,
+        )
+        self.assertGreater(
+            chunks[0].metadata["parent_token_count"],
+            80,
         )
 
     def test_plain_text_enters_through_catalog_without_domain_filters(self) -> None:
