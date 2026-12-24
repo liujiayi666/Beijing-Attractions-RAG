@@ -65,22 +65,23 @@ Catalog
 | 已完成对照（默认关闭） | Parent-Child Retrieval | 用小 Chunk 检索、用大章节提供完整上下文；验证聚合、去重和引用映射 |
 | 已完成 | Ragas 与 RAG 评估 | 实现四项指标、标准 Dataset/Experiment 流程，并完成双评委敏感性实验 |
 | 已完成 | Advanced Retrieval 总结 | 汇总 Dense、BM25、Hybrid、RRF、Reranker、Parent-Child、Query Rewrite 的边界、实验结论与面试讲解 |
-| 下一步 | LangChain 深入 | 学习 Retriever、Runnable/LCEL、Chain、Callbacks 等正式抽象 |
-| 待学习 | LlamaIndex 对照实现 | 使用同一批资料实现最小版本，对比索引和查询引擎设计 |
+| 已完成 | LangChain 原生 RAG 与 LangSmith | 在独立项目 `apps/langx_app/` 使用官方组件完成索引、Retriever、LCEL 与 Tracing |
+| 进行中 | LangGraph | 同一项目中 `graph.py` 已跑通固定状态图；下一步加入证据判断、条件分支、重试和拒答 |
+| 待学习 | LlamaIndex 对照实现 | 使用同一批资料实现独立最小版本，对比 Node、Index 和 Query Engine |
 | 待学习 | 增量索引与可观测性 | 用内容哈希更新文档，并记录 Trace、延迟和成本 |
-| 按需学习 | LangGraph | 在需要时学习检索路由、检索质量判断、重试和纠错工作流 |
 
 ## 框架学习顺序
 
 ### 优先深入
 
-- **LangChain**：当前项目已用其 Component；下一层学习 Retriever、Runnable、Chain 和 Tracing。
-- **LlamaIndex**：用同一知识库实现对照版本，重点理解 Node、Index 和 Query Engine。
+- **LangChain**：已在 `apps/langx_app` 使用官方 VectorStore、Retriever、LCEL、Callbacks 和 LangSmith。
+- **LangGraph**：与 LangChain 同处 `apps/langx_app`，`graph.py` 和 `chain.py` 是同级的两个入口。
+- **LlamaIndex**：在 LangChain 与 LangGraph 之后，用同一知识库实现独立对照版本，重点理解 Node、Index 和 Query Engine。
 - **Ragas**：用于系统评估 RAG，不替代主 Pipeline。
 
 ### 按需学习
 
-- **LangGraph**：需要多步骤条件分支、检索失败重试或人工节点时再学。
+- **LangGraph 高级能力**：Checkpoint、中断恢复、人工节点和并行汇合按实际需要逐步加入。
 - **LangSmith / Langfuse / Phoenix**：需要调试 Prompt、检索结果、延迟和成本时使用。
 - **Haystack**：作为 Pipeline 风格的第三套框架概览。
 - **Dify / FastGPT / RAGFlow**：用于体验低代码知识库产品，不作为掌握底层原理的主路径。
@@ -115,15 +116,30 @@ Catalog
 Parent-Child Retrieval（已完成对照，默认关闭）
 → Ragas 与 RAG 评估（已完成）
 → Advanced Retrieval 总结（已完成）
-→ LangChain 深入（下一步）
+→ LangChain 原生 RAG 与 LangSmith（已完成）
+→ LangGraph 状态工作流（进行中）
 → LlamaIndex 对照实现
 → 增量索引与可观测性
-→ LangGraph（按需）
 ```
 
 Advanced Retrieval 总结放在 Ragas 之后，用于把已经学过的 Dense、BM25、
 Hybrid、RRF、Reranker、Parent-Child、Query Rewrite 统一回看，不要求为了
 学习而把所有方案同时组合进项目。
+
+后续框架实现路线：
+
+```text
+Langx 独立项目 apps/langx_app：
+  chain.py（LangChain LCEL）
+  graph.py（LangGraph 状态工作流）
+→ LlamaIndex 独立对照实现
+```
+
+新实现从官方组件开始，不把旧手写 Retriever 包成 Adapter。后续 BM25、
+RRF、MultiQuery、Parent-Child 与 Rerank 编排优先使用
+`BM25Retriever`、`EnsembleRetriever`、`MultiQueryRetriever`、
+`ParentDocumentRetriever`、`ContextualCompressionRetriever` 等成熟封装；
+旧实现继续作为可对比基线。
 
 ## 每课学习方法
 

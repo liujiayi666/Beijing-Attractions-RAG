@@ -1,0 +1,28 @@
+[project]
+name = "beijing-attractions-langx-rag"
+version = "0.1.0"
+description = "LangChain and LangGraph reference implementation for the Beijing attractions RAG project"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "langchain-core>=1.9.5,<2.0.0",
+    "langchain-openai>=1.8.10,<2.0.0",
+    "langchain-qdrant==1.2.0",
+    "langchain-text-splitters>=1.2.0,<2.0.0",
+    "langgraph>=1.0.0,<2.0.0",
+    "pydantic-settings>=2.16.4,<3.0.0",
+    "python-dotenv>=1.2.4,<2.0.0",
+    "pyyaml>=6.0.5,<7.0.0",
+    "qdrant-client>=1.15.1,<1.16.0",
+    "tiktoken>=0.14.0,<1.0.0",
+]
+
+[project.scripts]
+langx-app = "langx_app.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.4,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "langx_app"
