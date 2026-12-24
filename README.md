@@ -13,6 +13,7 @@
 - [Query Rewrite 与多路查询实验](docs/query-rewrite.md)
 - [Parent-Child Retrieval 实验](docs/parent-child-retrieval.md)
 - [Ragas 离线评估](docs/ragas-evaluation.md)
+- [Advanced Retrieval 技术总结与面试讲解](docs/advanced-retrieval-summary.md)
 - [知识库内容规范](docs/knowledge-base.md)
 - [MVP 测试基线](tests/README.md)
 

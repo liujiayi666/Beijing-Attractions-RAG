@@ -1,6 +1,6 @@
 # RAG 学习进度与后续路线
 
-> 更新时间：2026-12-22
+> 更新时间：2026-12-24
 >
 > 学习目标：快速建立 RAG 的完整心智模型，并能用实验判断不同技术为什么有效。
 >
@@ -64,8 +64,8 @@ Catalog
 | 已完成可行性验证（默认关闭） | Query Rewrite 与多路查询 | Planner 能拆分复合问题，但多路 RRF 融合会放大重复的通用 Chunk，暂缓调优 |
 | 已完成对照（默认关闭） | Parent-Child Retrieval | 用小 Chunk 检索、用大章节提供完整上下文；验证聚合、去重和引用映射 |
 | 已完成 | Ragas 与 RAG 评估 | 实现四项指标、标准 Dataset/Experiment 流程，并完成双评委敏感性实验 |
-| 下一步 | Advanced Retrieval 总结 | 把 Dense、BM25、Hybrid、RRF、Reranker、Parent-Child、Query Rewrite 放在一起理解，不必全部组合进项目 |
-| 待学习 | LangChain 深入 | 学习 Retriever、Runnable/LCEL、Chain、Callbacks 等正式抽象 |
+| 已完成 | Advanced Retrieval 总结 | 汇总 Dense、BM25、Hybrid、RRF、Reranker、Parent-Child、Query Rewrite 的边界、实验结论与面试讲解 |
+| 下一步 | LangChain 深入 | 学习 Retriever、Runnable/LCEL、Chain、Callbacks 等正式抽象 |
 | 待学习 | LlamaIndex 对照实现 | 使用同一批资料实现最小版本，对比索引和查询引擎设计 |
 | 待学习 | 增量索引与可观测性 | 用内容哈希更新文档，并记录 Trace、延迟和成本 |
 | 按需学习 | LangGraph | 在需要时学习检索路由、检索质量判断、重试和纠错工作流 |
@@ -114,8 +114,8 @@ Catalog
 ```text
 Parent-Child Retrieval（已完成对照，默认关闭）
 → Ragas 与 RAG 评估（已完成）
-→ Advanced Retrieval 总结（下一步）
-→ LangChain 深入
+→ Advanced Retrieval 总结（已完成）
+→ LangChain 深入（下一步）
 → LlamaIndex 对照实现
 → 增量索引与可观测性
 → LangGraph（按需）

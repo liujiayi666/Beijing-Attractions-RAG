@@ -1,6 +1,6 @@
 # 北京景点 RAG 学习复盘
 
-> 更新时间：2026-12-22
+> 更新时间：2026-12-24
 >
 > 对应路线：[学习进度与后续路线](progress.md)
 >
@@ -15,12 +15,13 @@
 | 状态 | 大课程 | 本项目的落点 |
 | --- | --- | --- |
 | 已完成 | Dense RAG 最小闭环 | Catalog、切分、Embedding、Qdrant、Context、生成、引用、拒答和 CLI 已跑通 |
-| 已完成基线 | BM25 + Hybrid Retrieval | BM25、RRF、HybridRetriever 已接入默认链路；15 条可回答问题的检索基线已记录，候选深度与 Tokenizer 调优留作后续实验 |
-| 待学习 | Reranker | 扩大候选后做精确排序 |
-| 待学习 | Query Rewrite 与多路查询 | 改善模糊问题与多检索角度 |
-| 待学习 | Parent-Child Retrieval | 小 Chunk 检索，大章节提供上下文 |
-| 待学习 | Ragas 与自动评估 | 自动评估检索和生成，不替代人工基线 |
-| 待学习 | LangChain 深入 | Retriever、Runnable/LCEL、Chain、Callbacks、Tracing |
+| 已完成基线 | BM25 + Hybrid Retrieval | BM25、RRF、HybridRetriever 已接入默认链路；候选深度与 Tokenizer 已完成对照实验 |
+| 已完成对照，默认关闭 | Reranker | 对 Top-20 候选精排；MRR 改善，但尚未证明端到端净收益 |
+| 已完成可行性验证，默认关闭 | Query Rewrite 与多路查询 | Planner 可拆分复合问题，外围 RRF 融合仍待优化 |
+| 已完成对照，默认关闭 | Parent-Child Retrieval | Child 检索、Parent 展开、去重和引用映射已实现 |
+| 已完成 | Ragas 与自动评估 | 四项指标、标准 Experiment 与双评委敏感性实验已完成 |
+| 已完成 | Advanced Retrieval 总结 | 见 [技术总结与面试讲解](advanced-retrieval-summary.md) |
+| 下一步 | LangChain 深入 | Retriever、Runnable/LCEL、Chain、Callbacks、Tracing |
 | 待学习 | LlamaIndex 对照实现 | Node、Index 与 Query Engine |
 | 待学习 | LangGraph | 条件分支、判断、重试与纠错工作流 |
 | 待学习 | 增量索引与可观测性 | 内容变化、版本切换、Trace、延迟和成本 |
