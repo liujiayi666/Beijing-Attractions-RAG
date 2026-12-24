@@ -21,9 +21,9 @@
 | 已完成对照，默认关闭 | Parent-Child Retrieval | Child 检索、Parent 展开、去重和引用映射已实现 |
 | 已完成 | Ragas 与自动评估 | 四项指标、标准 Experiment 与双评委敏感性实验已完成 |
 | 已完成 | Advanced Retrieval 总结 | 见 [技术总结与面试讲解](advanced-retrieval-summary.md) |
-| 下一步 | LangChain 深入 | Retriever、Runnable/LCEL、Chain、Callbacks、Tracing |
-| 待学习 | LlamaIndex 对照实现 | Node、Index 与 Query Engine |
-| 待学习 | LangGraph | 条件分支、判断、重试与纠错工作流 |
+| 已完成 | LangChain 原生 RAG 与 LangSmith | 在独立项目 `apps/langx_app` 中完成官方 VectorStore、Retriever、LCEL 与 Tracing |
+| 进行中 | LangGraph | 同一项目的 `graph.py` 已跑通固定状态图；下一步加入条件边、重试和拒答 |
+| 待学习 | LlamaIndex 对照实现 | 在独立 `llamaindex_app` 中对比 Node、Index 与 Query Engine |
 | 待学习 | 增量索引与可观测性 | 内容变化、版本切换、Trace、延迟和成本 |
 
 学习每一门课的判断标准都是：
@@ -360,6 +360,11 @@ LangGraph 把 RAG 表示为带状态的有向图：
 - **Checkpoint / Human-in-the-loop**：需要中断、恢复或人工确认时保存状态。
 
 简单固定链路用普通函数或 Pipeline 更直观。只有存在真实条件分支、重试、并行汇合或人工节点时，图的复杂度才值得。
+
+本项目的落点是 `apps/langx_app/src/langx_app/graph.py`。`chain.py` 与
+`graph.py` 是同级的两个入口，共享 Retriever、Prompt、模型、Qdrant 索引和
+LangSmith 配置。当前先实现 `START → retrieve → generate → END`，用于验证
+State 和节点边界；条件判断、Rewrite 重试与拒答随后再加。
 
 ### 易错点
 
